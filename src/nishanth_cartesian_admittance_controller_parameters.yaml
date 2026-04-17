@@ -1,0 +1,115 @@
+nishanth_cartesian_admittance_controller:
+  joints:
+    type: string_array
+    description: "Joint names the controller commands (velocity) and reads state from."
+    validation:
+      unique<>: null
+      not_empty<>: null
+
+  ft_sensor_name:
+    type: string
+    default_value: "tcp_fts_sensor"
+    description: "Name of the force/torque sensor broadcaster (state interface prefix)."
+
+  base_link:
+    type: string
+    default_value: "base_link"
+    description: "Root link of the kinematic chain."
+
+  tip_link:
+    type: string
+    default_value: "tool0"
+    description: "Tip link. The wrench is assumed expressed in the FT sensor frame."
+
+  ft_sensor_frame:
+    type: string
+    default_value: "tool0"
+    description: "Frame in which the raw wrench is published by the FT broadcaster."
+
+  robot_description:
+    type: string
+    default_value: ""
+    description: "URDF robot description. Can be passed via parameter or loaded from /robot_description."
+
+  cmd_rate_hz:
+    type: double
+    default_value: 500.0
+    description: "Expected controller update rate (diagnostic only, used for integration dt fallback)."
+    validation:
+      gt<>: 0.0
+
+  admittance:
+    mass:
+      type: double_array
+      default_value: [10.0, 10.0, 10.0]
+      description: "Virtual mass (kg) along base-frame X, Y, Z."
+      validation:
+        fixed_size<>: 3
+    damping:
+      type: double_array
+      default_value: [80.0, 80.0, 80.0]
+      description: "Nominal damping (N·s/m) along base-frame X, Y, Z."
+      validation:
+        fixed_size<>: 3
+    stiffness:
+      type: double_array
+      default_value: [0.0, 0.0, 0.0]
+      description: "Virtual stiffness (N/m). Zero = pure admittance (no reference tracking)."
+      validation:
+        fixed_size<>: 3
+
+  adaptive_damping:
+    enable:
+      type: bool
+      default_value: true
+      description: "Enable force-adaptive variable damping."
+    k_force:
+      type: double
+      default_value: 4.0
+      description: "Damping gain: D_eff = D_nominal + k_force * ||f_filt||, clamped to [d_min, d_max]."
+      validation:
+        gt_eq<>: 0.0
+    d_min:
+      type: double
+      default_value: 30.0
+      description: "Lower bound on effective damping."
+      validation:
+        gt<>: 0.0
+    d_max:
+      type: double
+      default_value: 400.0
+      description: "Upper bound on effective damping."
+      validation:
+        gt<>: 0.0
+
+  wrench_filter:
+    cutoff_hz:
+      type: double
+      default_value: 8.0
+      description: "First-order low-pass cutoff applied to the wrench. <=0 disables filtering."
+    force_deadband:
+      type: double_array
+      default_value: [2.0, 2.0, 2.0]
+      description: "Per-axis deadband (N) applied after filtering. Values below are zeroed."
+      validation:
+        fixed_size<>: 3
+
+  limits:
+    max_cartesian_linear_velocity:
+      type: double
+      default_value: 0.25
+      description: "Cap on Cartesian linear velocity magnitude (m/s)."
+      validation:
+        gt<>: 0.0
+    max_joint_velocity:
+      type: double
+      default_value: 1.5
+      description: "Per-joint velocity cap (rad/s)."
+      validation:
+        gt<>: 0.0
+    jacobian_damping:
+      type: double
+      default_value: 0.05
+      description: "Damping factor for damped-least-squares Jacobian pseudo-inverse."
+      validation:
+        gt_eq<>: 0.0

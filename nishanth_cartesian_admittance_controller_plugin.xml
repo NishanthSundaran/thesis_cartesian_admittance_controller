@@ -1,0 +1,11 @@
+<library path="nishanth_cartesian_admittance_controller">
+  <class
+    name="nishanth_cartesian_admittance_controller/CartesianAdmittanceController"
+    type="nishanth_cartesian_admittance_controller::CartesianAdmittanceController"
+    base_class_type="controller_interface::ControllerInterface">
+    <description>
+      Cartesian admittance controller with force-adaptive variable damping.
+      Consumes joint state + F/T wrench, commands joint velocities.
+    </description>
+  </class>
+</library>
